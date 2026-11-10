@@ -111,3 +111,4 @@ services:
 
 volumes:
   mail_server_tachyon_var:
+    name: mail_server_tachyon_var
