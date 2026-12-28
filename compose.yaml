@@ -1,6 +1,4 @@
 include:
-  - ${PATH_TO_SERVER_ROOT:?}/${PATH_FROM_ROOT_TO_NGINX:?}/compose.yaml
-  - ${PATH_TO_SERVER_ROOT:?}/${PATH_FROM_ROOT_TO_IOCAINE:?}/compose.yaml
   - ./deployment/anubis/compose.yaml
 
 services:
@@ -10,6 +8,8 @@ services:
       - ${DOCKER_DEFAULT_PROFILE:?}
     image: ghcr.io/docker-mailserver/docker-mailserver:latest
     restart: unless-stopped
+    # allows reaping of zombie pids, e.g. healthchecks
+    init: true
     # provide the fqdn of your mail server here (your dns mx record should point to this value)
     hostname: ${MAIL_SERVER_SITE_DOMAIN:?}
     # need root to bind to privileged ports
@@ -55,6 +55,8 @@ services:
   #  container_name: rainloop
   #  image: nerzhul/rainloop-arm64
   #  restart: unless-stopped
+  #  # allows reaping of zombie pids, e.g. healthchecks
+  #  init: true
   #  user: ${DOCKER_NONROOT_USER:?}
   #  volumes:
   #    # unix sockets
@@ -72,11 +74,6 @@ services:
   #    timeout: 5s
   #    retries: 3
   #    start_period: 5s
-  #  depends_on:
-  #    anubis:
-  #      condition: service_healthy
-  #    iocaine:
-  #      condition: service_started
 
   mail_server_tachyon:
     container_name: mail_server_tachyon
@@ -84,6 +81,8 @@ services:
       - ${DOCKER_DEFAULT_PROFILE:?}
     image: ghcr.io/kimusan/tachyon:latest
     restart: unless-stopped
+    # allows reaping of zombie pids, e.g. healthchecks
+    init: true
     # currently root since tachyon seems to want to create a bunch of dirs under `/` like `/usr/`
     user: ${DOCKER_ROOT_USER:?}
     # i am not aware of a way to make this listen on a unix socket instead :(
@@ -102,10 +101,6 @@ services:
       retries: 3
       start_period: 5s
     depends_on:
-      nginx:
-        condition: service_healthy
-      iocaine:
-        condition: service_started
       mail_server_anubis:
         condition: service_healthy
 
